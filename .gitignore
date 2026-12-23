@@ -1,0 +1,33 @@
+# Disc images, ROMs, savestates and build output
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.gbc
+*.gb
+*.sst
+*.sstate
+*.mss
+*.p2s
+*.lrst
+roms/
+build/
+__pycache__/
+.show-your-work/
+
+# Local only: dumps, emulator BIOS/cores, notes
+reference/
+
+# English text is committed when there is any; the Japanese dump is not
+src/text/*
+!src/text/.gitkeep
+!src/text/en/
+!src/text/known-problems.json
+!src/text/windows-seen.json
+
+# Local test patches: nothing is released as a patch
+dist/
+*.xdelta
+*.ips
+.venv/

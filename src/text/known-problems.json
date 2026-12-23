@@ -1,0 +1,15 @@
+{
+ "allowed": {
+  "markers 5:185": "intended (the intro runs before naming, so it says Mari): codes {'{NAME}': 1} missing, {} added",
+  "markers 5:186": "intended (the intro runs before naming, so it says Mimi): codes {'{CAT}': 1} missing, {} added",
+  "twice 8:4314": "intended (the stretched \"mooorning\" is kept): the same Japanese has other English at 0005:4764",
+  "walk 0016:5791": "intended: the record is text, 00, then a stray character the game never shows; the walker stops at the 00: the ROM holds b'Let\\x81fs learn how to match a\\x01yu', the build meant b'Let\\x81fs learn how to match a\\x01yu'"
+ },
+ "counts": {
+  "labels still Japanese": 0,
+  "labels wider than the Japanese in a window nobody has seen": 32,
+  "dialogue records still Japanese": 0,
+  "system strings wider than the Japanese in a window not measured": 33,
+  "system strings still Japanese": 0
+ }
+}
