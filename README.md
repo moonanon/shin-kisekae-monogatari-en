@@ -7,8 +7,8 @@ on 5 September 2003 by Marvelous Interactive (formerly Victor Interactive Softwa
 Monogatari* games).
 
 This repository holds the translation's source: the build tools, the patch code and the English script
-(`src/text/en/`). It does not contain the game, and no patch file is released: you build the English ROM from your own
-copy.
+(`src/text/en/`). It does not contain the game. A BPS patch is available in
+[releases](https://github.com/moonanon/shin-kisekae-monogatari-en/releases).
 
 The localization is Persona-style: it's still set in Japan, names are in western order, and characters keep their -san, -kun
 and -chan. Jokes, puns and sayings are adapted so they work in English.
@@ -82,6 +82,14 @@ Tips:
 > **Mimi:** Just imagine the most gorgeous woman in the world. If she had a nasty personality, she wouldn't be charming at all, would she?
 
 > **Ayaka:** I really should give it to Tsujii-san, shouldn't I?
+
+## Applying the patch
+
+You'll need your own dump of the game (a `.gba` of 8,388,608 bytes, md5 `055b47930ba47d234d91bdbf63dd974e`) and a BPS patcher
+like [Flips](https://github.com/Alcaro/Flips). Grab the `.bps` file from the
+[latest release](https://github.com/moonanon/shin-kisekae-monogatari-en/releases/latest), open it in Flips, pick your dump, and it'll save a patched
+copy that's ready to play. If Flips says the patch isn't intended for your file, you've got a different version of the game or a
+bad dump.
 
 ## Building
 
