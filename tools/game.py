@@ -18,6 +18,7 @@ FREE = 0x7f0000               # unused ROM space the build writes into (checked 
 PRINTER = dict(state=0x03000148, number=0x4044, byte_to_sjis=0x4034, byte_table=0x152d5c, grid_masks=(0x33b7c, 0x33b94, 0x33bac), measure=0xfd9c, measure_back=0xfda4,
                price=dict(div=0xfa52, div_was='1df09fff', mode=0xfb82, pad=0xfb8c, back=0xfbb0),
                strcat=0xff08, strcat_back=0xff10, strcpy=0xff34, strcpy_back=0xff3c, reader=0x32a0, lookup=0x4090,
+               plan=dict(at=0x12aca, was='2878c7284bd8fcf7b6fc', back=0x12b96, get_state=0xf440, table=0x15418c),
                typed=0x2dc6, defaults=0xf4aa, defaults_back=0xf4be, typed_return=0x2c52, instant=0x2ef2, space=0x2d20)
 
 # The date line ("4月 1日 火ようび") is a format string in ROM at 0x153328: [number] [label month] [number] [label day] ...; the
@@ -51,6 +52,14 @@ SYSTEM = dict(lo=0x34000, hi=0x36400, sites_below=0x160000, free=0x7ac000, end=0
 OPTIONS = dict(edits=[(0x23d44, '0321', '0221')], handlers=0x1552f8, notes=0x1552d0, n=3, drop=0)
 # Single instructions changed in place (text/system.py code_patches): address, old, new.
 CODE_PATCHES = [(0x12132, '7520', '6720')]     # name entry's OK box: the opening mark, 81 75 (corner bracket) -> 81 67 (quote)
+# The buffers sentences are joined in: six of 64 bytes inside the script engine's block, right before the shop list's prices and
+# names, which a long English sentence overwrote. Now six of JOIN_ROOM bytes at the top of EWRAM, 4 KB the heap no longer gets.
+JOIN_ROOM = 256
+CODE_PATCHES += [
+    (0x174a4, '8023db02', 'fc239b02'), (0x18228, '8021c902', 'fc218902'),       # both heap set-ups: EWRAM 0x40000 -> 0x3f000 bytes
+    (0xf284, '10b50a4b1a6811788801ce24640000191418013111701b681878052801d900201870201c10bc02bc084700004c010003',
+             '10b50a4b1b6819780802074c24180131052900d900211970201c10bc02bc0847' + 'c046' * 4 + '00f003024c010003'),   # the next buffer
+    (0xf2b4, '02480068ce2149004018' + '7047' + '4c010003', '02487047' + 'c046' * 4 + '00f00302')]                   # the first one
 PROFILE_FIELD = dict(advance=0x1a876, pos=0x1e29c, setup=0x1e688, font1=0x7aa660, high=(0xa0, 0x42))
 IME = dict(draw=0x2429c, cursor=0x23e44, open=0x248b4, select=0x24ac2, hold=0x24c7c, move=0x24cfe, done=0x25190,
            color=0x19a58, clear=0x19d2c, glyph=0x1a338, blit=0x1a4f8, sprite=0x1965c, insert=0x2406c)

@@ -331,6 +331,11 @@ def apply(rom: bytearray, encode, report, script=None):
             for _, pieces in joins.sentences(d, recs):
                 joins.gate(report, lambda q: source.get(lines[i, q], f'{i:04d}:{q}'), pieces,
                            lambda q: own.get(f'{i:04d}:{q}', by_line.get(lines[i, q])))
+                size = sum(joins.VALUE if q is None else len(max(coded.get(lines[i, q], {None: lines[i, q]}).values(), key=len))
+                           if f'{i:04d}:{q}' not in own_coded else len(own_coded[f'{i:04d}:{q}']) for q in pieces)
+                if size >= game.JOIN_ROOM:
+                    report.fail('join', f'{i:04d}:{next(q for q in pieces if q is not None)}',
+                                f'the joined sentence may take {size} bytes, its buffer holds {game.JOIN_ROOM - 1}')
     if len(rom) < END:
         rom.extend(b'\xff' * (END - len(rom)))
     todo, expected, left = {}, {}, 0

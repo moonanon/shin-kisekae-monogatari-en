@@ -626,6 +626,90 @@ month_suffix:
 
 
     .balign 4
+    .global plan
+plan:                           @ the schedule's line for a day, built in code: r4 = output, r5 -> the plan (number, appointment), r6 = 2, r7 = 1
+    ldrb r0, [r5]
+    cmp r0, #0xc7
+    bhi 5f
+    ldr r3, =GET_STATE
+    bl plan_r3
+    ldrb r1, [r5, #1]
+    lsls r1, r1, #3
+    adds r1, #0x5c
+    adds r2, r0, r1             @ r2 -> the appointment
+    movs r0, #0x15
+    strb r0, [r4, #1]
+    strb r6, [r4]
+    ldrb r1, [r2, #2]
+    movs r0, #0xae              @ "Booked"
+    cmp r1, #1
+    beq 1f
+    movs r0, #0xaf              @ "Invites"
+1:  strb r0, [r4, #2]
+    strb r7, [r4, #3]           @ new line
+    adds r4, #4
+    ldrb r1, [r5]
+    lsls r1, r1, #3
+    ldr r0, =PLANS
+    adds r1, r1, r0             @ r1 -> the outing's record
+    ldrb r0, [r1, #4]
+    lsls r0, r0, #31
+    beq 2f
+    ldrb r0, [r1, #1]           @ "Ichijo-san's"
+    lsls r0, r0, #25
+    lsrs r0, r0, #29
+    bl person
+    ldr r3, =BASE + plan_s - start
+    bl puts
+    b 4f
+2:  ldr r3, =BASE + plan_with - start       @ "With Ichijo-san" (" and friends")
+    bl puts
+    ldrb r0, [r2, #4]
+    bl person
+    ldrb r0, [r1, #1]
+    lsls r0, r0, #28
+    bpl 4f
+    ldr r3, =BASE + plan_friends - start
+    bl puts
+4:  strb r7, [r4]
+    adds r4, #1
+    ldrh r0, [r1, #4]
+    lsrs r0, r0, #7
+    adds r5, #2
+    b 6f
+5:  ldr r3, =BASE + plan_job - start        @ "Job: Burger Shop"
+    bl puts
+    ldrb r0, [r5]
+    adds r0, #0x19
+6:  strb r6, [r4]
+    movs r3, #0x19
+    strb r3, [r4, #1]
+    strb r7, [r4, #2]
+    strb r0, [r4, #3]
+    adds r4, #4
+    ldr r3, =PLAN_BACK
+plan_r3:
+    bx r3
+person:                         @ r0 = who: their name's label
+    adds r0, #0x49
+    strb r0, [r4, #2]
+    movs r0, #0x15
+    strb r0, [r4, #1]
+    strb r6, [r4]
+    adds r4, #3
+    bx lr
+puts:                           @ copy r3 to r4 without its 00
+    ldrb r0, [r3]
+    cmp r0, #0
+    beq 7f
+    strb r0, [r4]
+    adds r3, #1
+    adds r4, #1
+    b puts
+7:  bx lr
+    .ltorg
+
+    .balign 4
     .global defaults
 defaults:                       @ r3 -> the new save's data (any alignment): the default names, then back into the game's init
     ldr r1, =BASE + defname - start
@@ -655,12 +739,26 @@ defaults:                       @ r3 -> the new save's data (any alignment): the
 defname: .byte DEFNAME_BYTES
 map:     .incbin "map.bin"
 full_months: .byte FULL_MONTHS
+plan_job:     .byte PLAN_JOB
+plan_with:    .byte PLAN_WITH
+plan_friends: .byte PLAN_FRIENDS
+plan_s:       .byte PLAN_S
+    .balign 4
 widths:  .incbin "widths.bin"
 glyphs:  .incbin "glyphs.bin"
 """
 
 
 FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+PLAN_WORDS = {'PLAN_JOB': 'Job: ', 'PLAN_WITH': 'With ', 'PLAN_FRIENDS': ' and friends', 'PLAN_S': '’s'}
+
+
+def coded(text):
+    """English as the bytes of a 0-terminated .byte list: letters, digits and space one byte, the rest full-width."""
+    out = b''.join(c.encode() if c == ' ' or c.isascii() and c.isalnum() else sjis(c).to_bytes(2, 'big') for c in text)
+    return ','.join(str(b) for b in out + b'\0')
 
 
 def build():
@@ -681,6 +779,10 @@ def build():
                'TYPED_RETURN': thumb(g['typed_return']), 'SPACE_RETURN': thumb(g['space'] + 0x10), 'MEASURE_BACK': thumb(g.get('measure_back', 0)), 'PRICE_BACK': thumb(g.get('price', {}).get('back', 0)), 'STRCAT_BACK': thumb(g.get('strcat_back', 0)), 'STRCPY_BACK': thumb(g.get('strcpy_back', 0)), 'INSTANT_RETURN': thumb(g['instant'] + 10)}
         defname = ','.join(str(b) for b in name_bytes(DEFAULT_NAMES[0]) + name_bytes(DEFAULT_NAMES[1]))
         equ['DEFAULTS_BACK'] = thumb(g.get('defaults_back', 0))
+        pl = g.get('plan', {})
+        equ.update(GET_STATE=thumb(pl.get('get_state', 0)), PLANS=f'{0x08000000 + pl.get("table", 0):#x}', PLAN_BACK=thumb(pl.get('back', 0)))
+        for k, text in PLAN_WORDS.items():
+            asm = asm.replace('.byte ' + k + '\n', '.byte ' + coded(text) + '\n')
         d = game.DATE if 'month_base' in getattr(game, 'DATE', {}) else None
         equ.update(MONTH_BASE=str(d['month_base']) if d else '0', NUM_BACK=thumb(d['back']) if d else '0',
                    GETVAR=thumb(d['getvar']) if d else '0', FMT_LOOP=thumb(d['loop']) if d else '0')
@@ -733,6 +835,8 @@ def apply(rom: bytearray):
     if 'strcat' in g:
         jump(g['strcat'], g.get('strcat_old', '70b5041c0e1c0021'), 'strcat', reg=3)
         jump(g['strcpy'], '30b5051c0c1c201c', 'strcpy', reg=3)
+    if 'plan' in g:             # the schedule's plans: "Burger Shop" + でバイト, a name + の / と / たちと are bytes in the code
+        jump(g['plan']['at'], g['plan']['was'], 'plan')
     if INSTALL_DEFAULTS and 'defaults' in g:     # only where the name entry has been ported
         jump(g['defaults'], '6620187572205875181c', 'defaults')
     jump(g['instant'], '3168887a8a79', 'instant')

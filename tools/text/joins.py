@@ -21,6 +21,7 @@ JOIN = re.compile(rb'\x81\x01\x80\x82([\x02-\x0f])', re.S)
 END = re.compile(rb'\x13\x00[\x00-\x03]|\x36\x00|\x81\x01\x80[\x82\x86]|\x81\x06\x00\x01', re.S)     # shown, a choice list, the next one
 CODES = re.compile(r'\{(?!NAME|CAT)[^}]*\}')
 GAP = 32                                      # the code that yields one value is shorter; past it stands another command
+VALUE = 36                                    # most bytes a value takes (the longest item name is 33)
 SUFFIX = re.compile(r'(day|G|pt)\b')              # pieces that belong to the word or number before them
 
 
